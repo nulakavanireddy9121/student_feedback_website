@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Student Login</h1>
+    <p>Enter your details to continue</p>
+
+    <form id="loginForm">
+        <input id="rollno" placeholder="Roll Number" required>
+
+        <input id="name" placeholder="Student Name" required>
+
+        <select id="branch" required>
+            <option value="">Select Branch</option>
+            <option>CSE</option>
+            <option>ECE</option>
+            <option>EEE</option>
+            <option>IT</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Other</option>
+        </select>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const response = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            rollno: document.getElementById("rollno").value,
+            name: document.getElementById("name").value,
+            branch: document.getElementById("branch").value
+        })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        window.location.href = "feedback.html";
+    } else {
+        document.getElementById("message").innerText = data.message;
+    }
+});
+</script>
+
+</body>
+</html>

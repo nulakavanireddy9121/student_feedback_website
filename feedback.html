@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Feedback</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Course Interest Form</h1>
+
+    <p>Which courses are you interested in learning?</p>
+
+    <form id="feedbackForm">
+
+        <label><input type="checkbox" name="course" value="C Language"> C Language</label>
+
+        <label><input type="checkbox" name="course" value="Python"> Python</label>
+
+        <label><input type="checkbox" name="course" value="Java"> Java</label>
+
+        <label><input type="checkbox" name="course" value="DSA"> DSA</label>
+
+        <h3>Additional Feedback</h3>
+
+        <textarea id="comments" placeholder="Tell us your suggestions..."></textarea>
+
+        <button type="submit">Submit Feedback</button>
+
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script>
+document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const courses = Array.from(
+        document.querySelectorAll('input[name="course"]:checked')
+    ).map(input => input.value);
+
+    const comments = document.getElementById("comments").value;
+
+    const response = await fetch("/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courses, comments })
+    });
+
+    const data = await response.json();
+
+    document.getElementById("message").innerText = data.message;
+
+    if (response.ok) {
+        document.getElementById("feedbackForm").reset();
+    }
+});
+</script>
+
+</body>
+</html>

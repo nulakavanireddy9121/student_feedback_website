@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Admin Login</h1>
+
+    <input type="password" id="password" placeholder="Enter Admin Password">
+
+    <button onclick="adminLogin()">Login</button>
+
+    <p id="message"></p>
+
+    <div id="dashboard" style="display:none">
+        <h2>Student Feedback Details</h2>
+        <div id="studentData"></div>
+    </div>
+</div>
+
+<script>
+async function adminLogin() {
+    const response = await fetch("/admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            password: document.getElementById("password").value
+        })
+    });
+
+    const result = await response.json();
+
+    document.getElementById("message").innerText = result.message;
+
+    if (!response.ok) return;
+
+    document.getElementById("dashboard").style.display = "block";
+
+    const dataResponse = await fetch("/admin-data");
+    const students = await dataResponse.json();
+
+    document.getElementById("studentData").innerHTML = "";
+
+    students.forEach(student => {
+        const card = document.createElement("div");
+        card.className = "student-card";
+
+        const title = document.createElement("h3");
+        title.textContent = student.name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Roll Number: " + student.rollno +
+            " | Branch: " + student.branch;
+
+        const courses = document.createElement("p");
+        courses.textContent = "Interested Courses: " + student.courses.join(", ");
+
+        const comments = document.createElement("p");
+        comments.textContent = "Feedback: " + (student.comments || "None");
+
+        const date = document.createElement("p");
+        date.textContent = "Submitted: " + student.date;
+
+        card.append(title, details, courses, comments, date);
+        document.getElementById("studentData").appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
